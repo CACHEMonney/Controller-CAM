@@ -1,4 +1,5 @@
 import cv2 as cv
+import csv
 import numpy as np
 import mediapipe as mp
 from mediapipe.tasks import python
@@ -76,22 +77,23 @@ frame_num = 0
 fourcc = cv.VideoWriter_fourcc(*'XVID')
 out = cv.VideoWriter('output.avi', fourcc, 20.0, (frame_width,frame_height))
 
-with hand_marker.create_from_options(options) as landmarker:
+with hand_marker.create_from_options(options) as landmarker and open('landmarks.csv', mode = 'w', newline = '') :
     
     while True:
         ret, frame = cam.read()
 
         if ret == False:
+            print('failure to read')
             break
-        
-        np_image = image(frame)
+              
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
 
-        result_image = draw_model(np_image,hand_result)
+        result_image = draw_model(mp_image,hand_result)
 
-        landmarker.detect_async(np_image,time)
+        landmarker.detect_async(mp_image,time)
 
         cv.imshow("HandCam",result_image)
-        time+=1
+        frame_num+=1
         if cv.waitKey(1) == ord('q'):
             break
                

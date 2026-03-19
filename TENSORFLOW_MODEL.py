@@ -13,3 +13,5 @@ from keras.utils import to_categorical
 
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import QTimer, QDateTime
+
+dataset = pd.read_csv()
