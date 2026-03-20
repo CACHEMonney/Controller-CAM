@@ -107,7 +107,8 @@ with hand_marker.create_from_options(options) as landmarker:
             # Draw landmarks if results are available
             if latest_result is not None:
                 result_image = draw_model(mp_image, latest_result)
-                cv.imshow("HandCam", cv.cvtColor(result_image, cv.COLOR_RGB2BGR))
+                cv.imshow("HandCam", result_image)
+                # cv.cvtColor(result_image, cv.COLOR_BGR2RGB)
             else:
                 # Display original frame while waiting for first result
                 cv.imshow("HandCam", frame)
