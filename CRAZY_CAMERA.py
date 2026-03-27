@@ -29,7 +29,9 @@ latest_result = None
 
 def print_result(result, output_image, timestamp_ms):
     global latest_result
+    global frame_num
     latest_result = result
+    print('frame', frame_num)
     print('hand landmarker result: {}'.format(result))
 
 options = options(base_options = base_options(model_asset_path=model_path),
@@ -70,24 +72,13 @@ def draw_model(image, hand_result):
         text_x = int(min(x_coords) * width)
         text_y = int(min(y_coords) * height) - 10
 
-        cv.putText(result_image, f"{side[0].category_name}",
-                    (text_x, text_y), cv.FONT_HERSHEY_DUPLEX,
-                    size, colour, thickness, cv.LINE_AA)
     
     return result_image
-
 
 # open cam
 cam = cv.VideoCapture(1)
 
-# default frame width and height
-frame_width = int(cam.get(cv.CAP_PROP_FRAME_WIDTH))
-frame_height = int(cam.get(cv.CAP_PROP_FRAME_HEIGHT))
-
 frame_num = 0
-
-fourcc = cv.VideoWriter_fourcc(*'XVID')
-out = cv.VideoWriter('output.avi', fourcc, 20.0, (frame_width,frame_height))
 
 with hand_marker.create_from_options(options) as landmarker:
     with open('landmarks.csv', mode = 'w', newline = '') as csv_file:
