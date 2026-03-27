@@ -1,13 +1,19 @@
+import sys
 import cv2 as cv
 import csv
 import numpy as np
+
 import mediapipe as mp
+
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from mediapipe.tasks.python.vision import *
 
 model_path = "hand_landmarker.task"
+csv_path = "landmarks.csv"
+csvdata = []
 
+#setup mediapipe settings
 base_options = mp.tasks.BaseOptions
 hand_marker = mp.tasks.vision.HandLandmarker
 running_mode = mp.tasks.vision.RunningMode
@@ -24,15 +30,21 @@ thickness = 1
 colour = (255,255,255)
 time = 0
 
-# Store latest detection result from callback
+# temp detection 
 latest_result = None
 
 def print_result(result, output_image, timestamp_ms):
     global latest_result
     global frame_num
+    global csv_data
     latest_result = result
+    for idx, landmark in enumerate(result.hand_landmarks):
+        print(f"{result.hand_landmarks(idx).name}: (x: {landmark.x}, y: {landmark.y}, z: {landmark.z})")
+        csv_data.append([timestamp_ms, result.hand_landmarks[idx].name, landmark.x, landmark.y, landmark.z])
+
+    print("\n")
     print('frame', frame_num)
-    print('hand landmarker result: {}'.format(result))
+
 
 options = options(base_options = base_options(model_asset_path=model_path),
                                        num_hands=2,
@@ -99,10 +111,13 @@ with hand_marker.create_from_options(options) as landmarker:
             if latest_result is not None:
                 result_image = draw_model(mp_image, latest_result)
                 cv.imshow("HandCam", result_image)
-                # cv.cvtColor(result_image, cv.COLOR_BGR2RGB)
+
+
+
             else:
                 # Display original frame while waiting for first result
                 cv.imshow("HandCam", frame)
+
             
             frame_num += 1
             if cv.waitKey(1) == ord('q'):
